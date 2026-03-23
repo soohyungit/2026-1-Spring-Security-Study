@@ -19,6 +19,7 @@ ex) /admin -> ADMIN 역할만 접근 가능(hasRole("ADMIN)) , /mypage -> 로그
 DTO 타입을 record로 설계하면 좋은점
 record는 자동으로 private final을 필드에 선언하기에 각 인스턴스마다 값이 변경되지 않는다. 이러한 특성 덕에 객체 내부 값들이 변경되지 않는것을 원칙으로 하는 DTO 계층이 더욱 편리하게 선언 할 수 있어졌다.
 Getter, equals()등등을 자동으로 제공하니까 기본 클래스 타입으로 선언할때와 비교해서 코드가 훨씬 간결해진다.
-getPassword()를 사용해서 password값을 받았던 기본 타입과 다르게 .password() 만 사용하면 자동으로 Getter가 사용되어 이 부분에서도 더욱 편했다.
+getPassword()를 사용해서 password값을 받았던 기본 타입과 다르게 .password() 만 사용하면 자동으로 Getter가 사용되어 이 부분에서도 더욱 간결해졌다.
 
-- from 을 사용해서 생성자를 따로 호출하지 않는 부분이 DTO를 더욱 간편하게 만들어줬다
+- from 을 사용해서 어떤 클래스의 인스턴스를 입력 받는지 더욱 간단하게 할 수 있었다.
+ex) MemberInfoResponse response = MemberInfoResponse.from(member);
