@@ -1,8 +1,11 @@
 package com.gdghongik.springsecurity.domain.auth.controller;
 
 import com.gdghongik.springsecurity.domain.auth.dto.LoginRequest;
+import com.gdghongik.springsecurity.domain.auth.dto.LoginResponse;
 import com.gdghongik.springsecurity.domain.member.dto.MemberCreateRequest;
 import com.gdghongik.springsecurity.domain.member.service.MemberService;
+import com.gdghongik.springsecurity.global.security.CustomUserDetails;
+import com.gdghongik.springsecurity.global.security.JwtProvider;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -26,6 +29,7 @@ public class AuthController {
 
     private final MemberService memberService;
     private final AuthenticationManager authenticationManager;
+    private final JwtProvider jwtProvider;
 
     @PostMapping("/signup")
     public ResponseEntity<Void> Signup(@RequestBody MemberCreateRequest request){
@@ -34,35 +38,25 @@ public class AuthController {
 
     }
     @PostMapping("/login")
-    public ResponseEntity<Void> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest){
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest){
         // AuthenticationManager가 다룰 수 있도록 요청을 토큰 객체에 담는다.
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(request.username(), request.passoword());
 
         // AuthenticationManager가 객체를 통해 인증 시도. 실패하면 Exception
         Authentication authentication = authenticationManager.authenticate(token);
 
-        // 현재 인증정보 저장
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
+        //인증된 사용자 정보 JWT Access Token 발급
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        String accessToken = jwtProvider.generateToken(userDetails);
 
-        //세션 생성 JESSESION 발급
-        HttpSession session = httpRequest.getSession(true);
 
-        // 세션에 인증 정보 저장
-        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
-
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(new LoginResponse(accessToken));
     }
 
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletRequest httpRequest){
-        HttpSession session = httpRequest.getSession(false);
-        if( session != null){
-            session.invalidate();
-        }
-        SecurityContextHolder.clearContext();
+
         return ResponseEntity.ok().build();
     }
 }
